@@ -2,9 +2,9 @@ import { createClient } from '@supabase/supabase-js'
 
 // Lectura desde dOCu, la base del Observatorio, por el esquema `analisis`: tiene las mismas tablas que usaba esta web.
 // Solo en el servidor y con la clave pública de dOCu, que no puede escribir. Mientras las dos variables no estén
-// configuradas en Vercel, se sigue leyendo la base anterior con DATABASE_URL.
-const url = process.env.DOCU_SUPABASE_URL
-const clave = process.env.DOCU_SUPABASE_ANON_KEY
+// configuradas en Vercel (se llaman igual que en web-datos-oc, para compartirlas), se sigue leyendo la base anterior con DATABASE_URL.
+const url = process.env.NEXT_PUBLIC_DOCU_SUPABASE_URL
+const clave = process.env.NEXT_PUBLIC_DOCU_SUPABASE_ANON_KEY
 
 const PAGINA = 1000 // máximo de filas que entrega la API por consulta
 
