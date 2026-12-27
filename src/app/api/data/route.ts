@@ -1,11 +1,15 @@
 /**
  * API Route: /api/data
  *
- * Carga todas las tablas desde PostgreSQL (Supabase) usando conexión directa.
+ * Carga todas las tablas desde dOCu (ver src/lib/docu.ts). Si dOCu no está configurado, usa la conexión directa
+ * a la base anterior (DATABASE_URL).
  * Se ejecuta en el servidor (Node.js), no en el navegador.
  */
 import { NextResponse } from 'next/server'
 import { Pool } from 'pg'
+import { leerDocu } from '@/lib/docu'
+
+const CACHE = { 'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=86400' }
 
 // Pool de conexiones reutilizable (singleton)
 const pool = new Pool({
@@ -18,6 +22,9 @@ const pool = new Pool({
 export async function GET() {
   let client
   try {
+    const docu = await leerDocu()
+    if (docu) return NextResponse.json(docu, { headers: CACHE })
+
     client = await pool.connect()
 
     const [mocionesRes, coautoresRes, diputadosRes, iaRes, textosPdfRes] = await Promise.all([
@@ -35,9 +42,7 @@ export async function GET() {
       analisisIA: iaRes.rows,
       textosPdf: textosPdfRes.rows,
     }, {
-      headers: {
-        'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=86400',
-      },
+      headers: CACHE,
     })
   } catch (error) {
     console.error('[API/data] Error:', error)
